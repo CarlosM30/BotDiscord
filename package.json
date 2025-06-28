@@ -17,6 +17,7 @@
     "discord-api-types": "^0.37.101",
     "discord-player": "^6.7.1",
     "discord.js": "^14.16.3",
+    "dotenv": "^17.0.0",
     "ffmpeg-static": "^5.2.0",
     "https-proxy-agent": "^7.0.5",
     "node-opus": "^0.3.3",
