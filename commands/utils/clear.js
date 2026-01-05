@@ -1,35 +1,83 @@
-/*module.exports = {
-    name: 'clear',
-    description: 'Borra cierta cantidad de mensajes de un canal',
-    run: async (message, args) => {
-        // Verificar si el usuario proporcionó un número válido de mensajes a borrar
-        const deleteCount = parseInt(args[0], 10);
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 
-        if (!deleteCount || deleteCount < 1 || deleteCount > 100) {
-            return message.reply("Debes proporcionar un número entre 1 y 100 para la cantidad de mensajes a eliminar.");
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('clear')
+        .setDescription('Borra cierta cantidad de mensajes del canal')
+        .addIntegerOption(option =>
+            option.setName('cantidad')
+                .setDescription('Cantidad de mensajes a borrar (1-100)')
+                .setRequired(true)
+        )
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+
+    async execute(interaction) {
+        const deleteCount = interaction.options.getInteger('cantidad');
+
+        if (deleteCount < 1 || deleteCount > 100) {
+            const errorEmbed = new EmbedBuilder()
+                .setColor(0xFF0000)
+                .setTitle('❌ Error')
+                .setDescription('Debes proporcionar un número entre **1 y 100** para la cantidad de mensajes a eliminar.')
+                .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+                .setTimestamp();
+            return interaction.reply({ embeds: [errorEmbed], ephemeral: true });
         }
 
-        // Intentar borrar los mensajes
         try {
-            // Elimina el mensaje del comando
-            await message.delete();
+            // Obtener mensajes recientes
+            const fetchedMessages = await interaction.channel.messages.fetch({ limit: deleteCount });
 
-            // Obtener y borrar mensajes del canal
-            const fetchedMessages = await message.channel.messages.fetch({ limit: deleteCount });
-            await message.channel.bulkDelete(fetchedMessages);
+            // Filtrar mensajes con menos de 14 días
+            const now = Date.now();
+            const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+            const messagesToDelete = fetchedMessages.filter(msg => (now - msg.createdTimestamp) < TWO_WEEKS);
 
-            // Enviar confirmación de que se han borrado los mensajes (opcional)
-            const confirmationMessage = await message.channel.send(`${deleteCount} mensajes eliminados correctamente.`);
-            //setTimeout(() => confirmationMessage.delete(), 5000); // Elimina el mensaje de confirmación después de 5 segundos
+            if (messagesToDelete.size === 0) {
+                const errorEmbed = new EmbedBuilder()
+                    .setColor(0xFF0000)
+                    .setTitle('⚠️ Mensajes demasiado antiguos')
+                    .setDescription('No se pueden eliminar mensajes de más de **14 días**.')
+                    .setFooter({
+                        text: `Sistema de Moderación - ${interaction.client.user.username}`,
+                        iconURL: interaction.client.user.displayAvatarURL()
+                    })
+                    .setTimestamp();
+
+                return interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            }
+
+            await interaction.channel.bulkDelete(messagesToDelete);
+
+            const successEmbed = new EmbedBuilder()
+                .setColor(0x00FF00)
+                .setTitle('✅ Eliminación exitosa')
+                .setDescription(`Se han eliminado **${messagesToDelete.size}** mensajes correctamente.`)
+                .setFooter({
+                    text: `Sistema de Moderación - ${interaction.client.user.username}`,
+                    iconURL: interaction.client.user.displayAvatarURL()
+                })
+                .setTimestamp();
+
+            await interaction.reply({ embeds: [successEmbed], ephemeral: true });
 
         } catch (error) {
             console.error(error);
-            message.channel.send("Hubo un error al intentar eliminar mensajes en este canal.");
+            const errorEmbed = new EmbedBuilder()
+                .setColor(0xFF0000)
+                .setTitle('❌ Error inesperado')
+                .setDescription('Hubo un error al intentar eliminar los mensajes.\n```' + error.message + '```')
+                .setFooter({
+                    text: `Sistema de Moderación - ${interaction.client.user.username}`,
+                    iconURL: interaction.client.user.displayAvatarURL()
+                })
+                .setTimestamp();
+            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
         }
-    }
+    },
 };
-*/
-const { EmbedBuilder } = require('discord.js');
+
+/*const { EmbedBuilder } = require('discord.js');
 
 module.exports = {
     name: 'clear',
@@ -103,4 +151,4 @@ module.exports = {
             setTimeout(() => confirmationMessage.delete(), 5000);
         }
     }
-};
+};*/

@@ -1,18 +1,33 @@
-const { EmbedBuilder } = require('discord.js');
+// commands/admin/alerta.js
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 
 module.exports = {
-    name: 'alerta',
-    description: 'Envía un mensaje de alerta con un cuadro de texto',
-    run: async (message, args) => {
-        // Mensaje de alerta
+    data: new SlashCommandBuilder()
+        .setName('alerta')
+        .setDescription('Envía un mensaje de alerta con un cuadro de texto')
+        .addStringOption(option =>
+            option.setName('texto')
+                .setDescription('Texto de la alerta')
+                .setRequired(true)
+        ),
+
+    async execute(interaction) {
+        const textToRepeat = interaction.options.getString('texto');
+
         const alertaEmbed = new EmbedBuilder()
             .setColor(0xFF0000) // Rojo para alerta
             .setTitle('⚠️ ¡Alerta!')
-            .setDescription('Este es un mensaje de advertencia importante.')
-            .setFooter({ text: `Solicitado por ${message.author.username}`, iconURL: message.author.displayAvatarURL() })
+            .setDescription(textToRepeat)
+            .setFooter({
+                text: `Solicitado por ${interaction.user.username}`,
+                iconURL: interaction.user.displayAvatarURL()
+            })
             .setTimestamp();
 
-        // Enviar el mensaje embed
-        await message.channel.send({ embeds: [alertaEmbed] });
+        await interaction.reply({
+            content: '@everyone', // 👈 Aquí etiquetas a todos
+            embeds: [alertaEmbed],
+            allowedMentions: { parse: ['everyone'] } // 👈 Asegura que se permita la mención
+        });
     }
 };

@@ -1,56 +1,48 @@
+// commands/fun/beso.js
+const { SlashCommandBuilder } = require('discord.js');
+
 module.exports = {
-    name: 'beso',
-    description: 'Dar un beso a un usuario o hacer que dos usuarios se besen',
-    run: async (message, args) => {
-        const usersToKiss = message.mentions.users;
+    data: new SlashCommandBuilder()
+        .setName('beso')
+        .setDescription('Da un beso a un usuario o haz que dos usuarios se besen')
+        .addUserOption(option =>
+            option.setName('usuario1')
+                .setDescription('Persona que da o recibe el beso')
+                .setRequired(true)
+        )
+        .addUserOption(option =>
+            option.setName('usuario2')
+                .setDescription('Segundo usuario que participa en el beso (opcional)')
+                .setRequired(false)
+        ),
 
-        if (usersToKiss.size === 0) {
-            return message.reply("¡Debes mencionar al menos a una persona para darle un beso! 😘");
-        }
+    async execute(interaction) {
+        const usuario1 = interaction.options.getUser('usuario1');
+        const usuario2 = interaction.options.getUser('usuario2');
 
-        if (usersToKiss.size === 1) {
-            // Solo un usuario mencionado
-            const userToKiss = usersToKiss.first();
-            // Lista de URLs de GIFs de besos
-            const kissGifs = [
-                "https://media.giphy.com/media/FqBTvSNjNzeZG/giphy.gif",    // GIF 1
-                "https://media.giphy.com/media/bGm9FuBCGg4SY/giphy.gif",    // GIF 2
-                "https://media.giphy.com/media/nyGFcsP0kAobm/giphy.gif",    // GIF 3
-                "https://media.giphy.com/media/wOtkVwroA6yzK/giphy.gif",    // GIF 4
-                "https://media.giphy.com/media/jR22gdcPiOLaE/giphy.gif"     // GIF 5
-            ];
+        const kissGifs = [
+            "https://media.giphy.com/media/FqBTvSNjNzeZG/giphy.gif",
+            "https://media.giphy.com/media/bGm9FuBCGg4SY/giphy.gif",
+            "https://media.giphy.com/media/nyGFcsP0kAobm/giphy.gif",
+            "https://media.giphy.com/media/wOtkVwroA6yzK/giphy.gif",
+            "https://media.giphy.com/media/eWJAotWFRkLkW2XYld/giphy.gif",
+            "https://media.giphy.com/media/ET7y3ktpBxlZ8lR3TW/giphy.gif",
+            "https://media.giphy.com/media/KS6EoHDsbHb1wrJGJB/giphy.gif",
+            "https://media.giphy.com/media/jR22gdcPiOLaE/giphy.gif"
+        ];
 
-            const randomGif = kissGifs[Math.floor(Math.random() * kissGifs.length)];
+        const randomGif = kissGifs[Math.floor(Math.random() * kissGifs.length)];
 
-            await message.channel.send({
-                content: `${message.author} le dio un beso a ${userToKiss}! 😘`,
-                files: [randomGif],
-            });
-
-        } else if (usersToKiss.size === 2) {
-            // Dos usuarios mencionados
-            const [firstUser, secondUser] = usersToKiss.map(user => user);
-
-            // Lista de GIFs de besos
-            const kissGifs = [
-                "https://media.giphy.com/media/FqBTvSNjNzeZG/giphy.gif",    // GIF 1
-                "https://media.giphy.com/media/bGm9FuBCGg4SY/giphy.gif",    // GIF 2
-                "https://media.giphy.com/media/nyGFcsP0kAobm/giphy.gif",    // GIF 3
-                "https://media.giphy.com/media/wOtkVwroA6yzK/giphy.gif",    // GIF 4
-                "https://media.giphy.com/media/jR22gdcPiOLaE/giphy.gif"     // GIF 5
-            ];
-
-            const randomGif = kissGifs[Math.floor(Math.random() * kissGifs.length)];
-
-            await message.channel.send({
-                content: `${firstUser} y ${secondUser} se dieron un beso! 😘`,
-                files: [randomGif],
+        if (usuario2) {
+            await interaction.reply({
+                content: `💋 ${usuario1} y ${usuario2} se dieron un beso.`,
+                files: [randomGif]
             });
         } else {
-            return message.reply("¡Solo puedes mencionar a una o dos personas para el comando de beso!");
+            await interaction.reply({
+                content: `💋 ${interaction.user} le dio un beso a ${usuario1}.`,
+                files: [randomGif]
+            });
         }
-
-        // Eliminar el mensaje del comando
-        await message.delete();
     }
 };

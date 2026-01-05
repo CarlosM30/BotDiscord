@@ -1,31 +1,37 @@
+// commands/admin/ban.js
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
 module.exports = {
-    name: 'ban',
-    description: 'Banea a un usuario',
-    run: async (message, args) => {
-        // Verificar que el usuario que ejecuta el comando tiene permisos de administrador
-        if (!message.member.permissions.has('BAN_MEMBERS')) {
-            return message.reply("No tienes permisos para banear usuarios.");
+    data: new SlashCommandBuilder()
+        .setName('ban')
+        .setDescription('Banea a un usuario del servidor')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('El usuario que quieres banear')
+                .setRequired(true)
+        )
+        .addStringOption(option =>
+            option.setName('razon')
+                .setDescription('La razón del baneo')
+                .setRequired(false)
+        )
+        .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+
+    async execute(interaction) {
+        const user = interaction.options.getUser('usuario');
+        const reason = interaction.options.getString('razon') || 'Sin razón especificada';
+
+        const member = interaction.guild.members.cache.get(user.id);
+        if (!member) {
+            return interaction.reply({ content: '❌ El usuario no está en este servidor.', ephemeral: true });
         }
 
-        // Verificar que se ha mencionado a un usuario
-        const userToBan = message.mentions.users.first();
-        if (!userToBan) {
-            return message.reply("Debes mencionar a un usuario para banear.");
-        }
-
-        // Verificar que el usuario mencionado está en el servidor
-        const memberToBan = message.guild.members.cache.get(userToBan.id);
-        if (!memberToBan) {
-            return message.reply("El usuario no está en este servidor.");
-        }
-
-        // Intentar banear al usuario
         try {
-            await memberToBan.ban({ reason: args.slice(1).join(' ') || 'Sin razón especificada' });
-            message.channel.send(`**${userToBan.tag}** ha sido baneado del servidor.`);
+            await member.ban({ reason });
+            return interaction.reply(`🚫 **${user.tag}** ha sido baneado del servidor.\n📝 Razón: ${reason}`);
         } catch (error) {
-            console.error(error);
-            message.reply("Hubo un error al intentar banear al usuario.");
+            console.error('Error al banear:', error);
+            return interaction.reply({ content: '❌ Hubo un error al intentar banear al usuario.', ephemeral: true });
         }
     }
 };

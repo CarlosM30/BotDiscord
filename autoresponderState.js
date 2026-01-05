@@ -1,4 +1,3 @@
-// autoresponderState.js
+// utils/autoresponderState.js
 const autoresponderState = {};
-
 module.exports = autoresponderState;

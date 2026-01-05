@@ -1,28 +1,27 @@
-const { EmbedBuilder } = require('discord.js');
+// commands/fun/avatar.js
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 
 module.exports = {
-    name: 'avatar',
-    description: 'Obtén el avatar del usuario',
-    run: async (message) => {
-        // Comprobar si se mencionó a un usuario
-        const target = message.mentions.users.first() || message.author;
-        if (!target) return message.reply("Introduce un usuario válido.");
+    data: new SlashCommandBuilder()
+        .setName('avatar')
+        .setDescription('Muestra el avatar de un usuario')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('Usuario del cual quieres ver el avatar')
+                .setRequired(false)
+        ),
 
-        // Obtener el miembro del servidor
-        const member = await message.guild.members.fetch(target.id);
-        if (!member) return message.reply("No se pudo encontrar al usuario en el servidor.");
+    async execute(interaction) {
+        const user = interaction.options.getUser('usuario') || interaction.user;
 
-        // Obtener la URL del avatar
-        const avatar = member.user.displayAvatarURL({ size: 512, dynamic: true });
+        const avatarUrl = user.displayAvatarURL({ size: 512, dynamic: true });
 
-        // Crear el embed con el avatar del usuario
         const embed = new EmbedBuilder()
             .setColor('Blurple')
-            .setTitle(`Avatar de ${member.user.tag}`)
-            .setImage(avatar)
-            .setFooter({ text: `Solicitado por ${message.author.tag}` });
+            .setTitle(`🖼️ Avatar de ${user.tag}`)
+            .setImage(avatarUrl)
+            .setFooter({ text: `Solicitado por ${interaction.user.tag}` });
 
-        // Enviar el embed como respuesta
-        message.reply({ embeds: [embed] });
-    },
+        await interaction.reply({ embeds: [embed] });
+    }
 };

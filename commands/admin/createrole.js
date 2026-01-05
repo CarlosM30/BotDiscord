@@ -1,29 +1,37 @@
+// commands/admin/createrole.js
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
 module.exports = {
-    name: 'createrole',
-    description: 'Crea un rol nuevo',
-    run: async (message, args) => {
-        // Verificar que el usuario que ejecuta el comando tiene permisos de administrador
-        if (!message.member.permissions.has('MANAGE_ROLES')) {
-            return message.reply("No tienes permisos para crear roles.");
-        }
+    data: new SlashCommandBuilder()
+        .setName('createrole')
+        .setDescription('Crea un nuevo rol en el servidor')
+        .addStringOption(option =>
+            option.setName('nombre')
+                .setDescription('Nombre del nuevo rol')
+                .setRequired(true)
+        )
+        .addStringOption(option =>
+            option.setName('color')
+                .setDescription('Color del rol (en inglés, ej: BLUE, RED, GREEN)')
+                .setRequired(false)
+        )
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
 
-        // Verificar si se ha proporcionado un nombre para el rol
-        const roleName = args.join(" ");
-        if (!roleName) {
-            return message.reply("Debes proporcionar un nombre para el nuevo rol.");
-        }
+    async execute(interaction) {
+        const roleName = interaction.options.getString('nombre');
+        const roleColor = interaction.options.getString('color') || 'Blue';
 
-        // Intentar crear el rol
         try {
-            const newRole = await message.guild.roles.create({
+            const newRole = await interaction.guild.roles.create({
                 name: roleName,
-                color: 'BLUE', // Puedes cambiar el color del rol
-                permissions: [] // Aquí puedes definir permisos específicos
+                color: roleColor.toUpperCase(),
+                permissions: []
             });
-            message.channel.send(`Rol **${newRole.name}** creado exitosamente.`);
+
+            return interaction.reply(`✅ Rol **${newRole.name}** creado exitosamente con color **${roleColor.toUpperCase()}**.`);
         } catch (error) {
-            console.error(error);
-            message.reply("Hubo un error al intentar crear el rol.");
+            console.error('Error al crear el rol:', error);
+            return interaction.reply({ content: '❌ Hubo un error al intentar crear el rol.', ephemeral: true });
         }
     }
 };

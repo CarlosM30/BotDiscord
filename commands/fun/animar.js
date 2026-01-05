@@ -1,49 +1,45 @@
+// commands/fun/animar.js
+const { SlashCommandBuilder } = require('discord.js');
+
 module.exports = {
-    name: 'animar',
-    description: 'Enviar un mensaje de ánimo a un usuario o hacer que un usuario anime a otro',
-    run: async (message, args) => {
-        const usersToCheer = message.mentions.users;
+    data: new SlashCommandBuilder()
+        .setName('animar')
+        .setDescription('Envía un mensaje de ánimo a uno o dos usuarios')
+        .addUserOption(option =>
+            option.setName('usuario1')
+                .setDescription('Usuario que recibirá ánimo')
+                .setRequired(true)
+        )
+        .addUserOption(option =>
+            option.setName('usuario2')
+                .setDescription('Segundo usuario (opcional)')
+                .setRequired(false)
+        ),
 
-        if (usersToCheer.size === 2) {
-            const usersArray = Array.from(usersToCheer.values());
-            const cheerer = usersArray[0];
-            const cheered = usersArray[1];
+    async execute(interaction) {
+        const usuario1 = interaction.options.getUser('usuario1');
+        const usuario2 = interaction.options.getUser('usuario2');
 
-            const cheerGifs = [
-                "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif",
-                "https://media.giphy.com/media/yoJC2Olx0ekMy2nX7W/giphy.gif",
-                "https://media.giphy.com/media/26AHJplSaQQmIykf2/giphy.gif",
-                "https://media.giphy.com/media/l2SpOLa7fPWub8DdO/giphy.gif",
-                "https://media.giphy.com/media/3oz8xLd9DJq2l2VFtu/giphy.gif"
-            ];
+        const cheerGifs = [
+            "https://media1.tenor.com/m/WtzHpqklEiIAAAAC/anime-excited.gif",
+            "https://media1.tenor.com/m/iRkL6OMGhU4AAAAC/alarm.gif",
+            "https://media1.tenor.com/m/iO6-5NqMkAYAAAAd/belphie-belphegor.gif",
+            "https://media.tenor.com/sAV2xw72xGwAAAAi/pat.gif",
+            "https://media1.tenor.com/m/9l5X-BZj7RwAAAAC/peke-yutori-peke.gif"
+        ];
 
-            const randomGif = cheerGifs[Math.floor(Math.random() * cheerGifs.length)];
+        const selectedGif = cheerGifs[Math.floor(Math.random() * cheerGifs.length)];
 
-            await message.channel.send({
-                content: `${cheerer} le da ánimo a ${cheered}: "¡Tú puedes! 💪"`,
-                files: [randomGif],
-            });
-        } else if (usersToCheer.size === 1) {
-            const cheered = usersToCheer.first();
-
-            const cheerGifs = [
-                "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif",
-                "https://media.giphy.com/media/yoJC2Olx0ekMy2nX7W/giphy.gif",
-                "https://media.giphy.com/media/26AHJplSaQQmIykf2/giphy.gif",
-                "https://media.giphy.com/media/l2SpOLa7fPWub8DdO/giphy.gif",
-                "https://media.giphy.com/media/3oz8xLd9DJq2l2VFtu/giphy.gif"
-            ];
-
-            const randomGif = cheerGifs[Math.floor(Math.random() * cheerGifs.length)];
-
-            await message.channel.send({
-                content: `¡${message.author} le da ánimo a ${cheered}! 💪`,
-                files: [randomGif],
+        if (usuario2) {
+            await interaction.reply({
+                content: `🙌 ${usuario1} le da ánimo a ${usuario2}: "¡Tú puedes! 💪"`,
+                files: [selectedGif]
             });
         } else {
-            return message.reply("¡Debes mencionar al menos a una persona para animarlo!");
+            await interaction.reply({
+                content: `💪 ${interaction.user} le da ánimo a ${usuario1}`,
+                files: [selectedGif]
+            });
         }
-
-        await message.delete();
     }
 };
