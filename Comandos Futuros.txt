@@ -1,0 +1,30 @@
+Comandos de Admin (Moderación y Gestión)
+Para mejorar la administración y seguridad del servidor:
+
+--/lock y /unlock: Bloquea un canal para que nadie (excepto los administradores) pueda enviar mensajes. /unlock lo revierte. Muy útil para controlar situaciones de caos o para hacer anuncios importantes.
+/slowmode [tiempo]: Activa el modo lento en un canal, obligando a los usuarios a esperar un tiempo determinado (ej. 10 segundos) entre cada mensaje. Ideal para calmar conversaciones muy rápidas.
+--/warn [usuario] [razón]: Envía una advertencia a un usuario que ha roto las reglas. Se puede complementar con un sistema que banee automáticamente al acumular un número determinado de advertencias.
+/warnings [usuario]: Muestra el historial de advertencias de un usuario.
+/tempban [usuario] [tiempo] [razón]: Banea a un usuario de forma temporal por un tiempo específico (ej. 1 día, 1 semana).
+/softban [usuario]: Expulsa a un usuario y borra sus mensajes de las últimas 24 horas. El usuario puede volver a unirse si tiene una invitación.
+
+Comandos de Fun (Interacción y Entretenimiento)
+Para aumentar la interacción y hacer el servidor más ameno:
+
+/coinflip: Lanza una moneda al aire y muestra el resultado (cara o cruz).
+/8ball [pregunta]: La clásica bola 8 mágica que responde a tus preguntas de sí o no.
+/meme: Envía un meme aleatorio obtenido de alguna fuente popular como Reddit.
+--/ship [usuario1] [usuario2]: Crea un "ship" o emparejamiento entre dos usuarios, mostrando un porcentaje de compatibilidad y un nombre de pareja divertido.
+--/roast [usuario]: Envía una broma o "roast" (de forma amistosa) a un usuario mencionado.
+/trivia: Inicia un juego de preguntas y respuestas en el canal. El primero en responder correctamente gana puntos.
+/akinator: Una versión del popular juego en el que el bot intenta adivinar un personaje en el que estás pensando.
+
+Comandos de Utils (Utilidades y Herramientas)
+Para ofrecer herramientas útiles a los miembros de tu servidor:
+
+/poll "[pregunta]" "[opcion1]" "[opcion2]" ...: Crea una encuesta rápidamente con varias opciones para que los miembros voten con reacciones.
+/remindme [tiempo] "[recordatorio]": El bot te mencionará después de un tiempo específico para recordarte algo.
+/avatar [usuario]: Ya tienes uno, pero podrías mejorarlo para que también muestre el banner del usuario si tiene uno.
+/afk [mensaje]: Te marca como "ausente" (AFK). Cuando alguien te mencione, el bot le responderá automáticamente con tu mensaje de ausencia.
+/weather [ciudad]: Muestra el pronóstico del tiempo para una ciudad específica.
+/define [palabra]: Busca la definición de una palabra en el diccionario.

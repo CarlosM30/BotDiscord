@@ -25,7 +25,8 @@ module.exports = {
             "https://media.giphy.com/media/jLeyZWgtwgr2U/giphy.gif",
             "https://media.giphy.com/media/Zau0yrl17uzdK/giphy.gif",
             "https://media.giphy.com/media/RXGNsyRb1hDJm/giphy.gif",
-            "https://media1.tenor.com/m/5jBuDXkDsjYAAAAC/slap.gif"
+            "https://media1.tenor.com/m/5jBuDXkDsjYAAAAC/slap.gif",
+            "https://media1.tenor.com/m/8SoReGELlnAAAAAC/anime-girl-slap.gif"
         ];
 
         const randomGif = slapGifs[Math.floor(Math.random() * slapGifs.length)];

@@ -1,11 +1,11 @@
 const mysql = require('mysql2');
 
 const connection = mysql.createConnection({
-    host: 'na03-sql.pebblehost.com',
+    host: 'na05-sql.pebblehost.com',
     port: 3306,
-    user: 'customer_1068746_Bots',
-    password: 'HM5=5P29H8@9l+TlZIBCNmtV',
-    database: 'customer_1068746_Bots',
+    user: 'customer_1131001_discord_bot',
+    password: 'NTirSPjH^2SFtVuYwgk4BaB.',
+    database: 'customer_1131001_discord_bot',
 });
 
 connection.connect(error => {
