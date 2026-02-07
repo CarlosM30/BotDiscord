@@ -1,24 +1,27 @@
+// commands/fun/diag.js
+const { SlashCommandBuilder } = require('discord.js');
 const path = require('path');
+const { AttachmentBuilder } = require('discord.js');
 
 module.exports = {
-    name: 'diag',
-    description: 'Diagnostica a un usuario',
-    run: async (message, args) => {
-        const userToHug = message.mentions.users.first();
-        const imagePath = path.join(__dirname, '..', 'imagenes', 'diagnosticoc.jpg'); // Ruta de la imagen
+    data: new SlashCommandBuilder()
+        .setName('diag')
+        .setDescription('Diagnostica a un usuario (humor)')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('El usuario a diagnosticar')
+                .setRequired(true)
+        ),
 
-        if (!userToHug) {
-            return message.reply("¡Debes mencionar a alguien para darle un abrazo!");
-        }
+    async execute(interaction) {
+        const user = interaction.options.getUser('usuario');
+        const imagePath = path.join(__dirname, '..', '..', 'imagenes', 'diagnosticoc.jpg');
 
-        // Elimina el mensaje original del comando
-        await message.delete();
+        const image = new AttachmentBuilder(imagePath);
 
-        // Enviar la imagen junto con un mensaje de abrazo
-        message.channel.send({
-            content: `¡${message.author} Te diagnostica con gay ${userToHug}! 🤗`,
-            files: [imagePath], // Enviar la imagen
+        await interaction.reply({
+            content: `🧠 ¡${interaction.user} te diagnostica con gay, ${user}!`,
+            files: [image]
         });
     }
 };
-

@@ -1,38 +1,36 @@
+// commands/admin/deafen.js
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
 module.exports = {
-    name: 'deafen',
-    description: 'Ensordece a un usuario en los canales de voz',
-    run: async (message, args) => {
-        // Verificar que el usuario que ejecuta el comando tiene permisos para gestionar mensajes
-        if (!message.member.permissions.has('MANAGE_MESSAGES')) {
-            return message.reply("No tienes permisos para ensordecer usuarios.");
+    data: new SlashCommandBuilder()
+        .setName('deafen')
+        .setDescription('Ensordece a un usuario en los canales de voz')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('El usuario a ensordecer')
+                .setRequired(true)
+        )
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+
+    async execute(interaction) {
+        const user = interaction.options.getUser('usuario');
+        const member = interaction.guild.members.cache.get(user.id);
+
+        if (!member) {
+            return interaction.reply({ content: '❌ El usuario no está en este servidor.', ephemeral: true });
         }
 
-        // Verificar que se ha mencionado a un usuario
-        const userToDeafen = message.mentions.users.first();
-        if (!userToDeafen) {
-            return message.reply("Debes mencionar a un usuario para ensordecer.");
-        }
-
-        // Verificar que el usuario mencionado está en el servidor
-        const memberToDeafen = message.guild.members.cache.get(userToDeafen.id);
-        if (!memberToDeafen) {
-            return message.reply("El usuario no está en este servidor.");
-        }
-
-        // Verificar si el usuario está conectado a un canal de voz
-        const voiceState = memberToDeafen.voice;
-        if (!voiceState.channel) {
-            return message.reply("El usuario no está conectado a un canal de voz.");
+        const voiceState = member.voice;
+        if (!voiceState || !voiceState.channel) {
+            return interaction.reply({ content: '🔇 El usuario no está conectado a un canal de voz.', ephemeral: true });
         }
 
         try {
-            // Ensordecer al usuario en el canal de voz actual
-            await voiceState.setDeaf(true, `Ensordecido por ${message.author.tag}`);
-            message.channel.send(`**${userToDeafen.tag}** ha sido ensordecido en su canal de voz.`);
-            await message.react('🔇'); // Confirmación visual
+            await voiceState.setDeaf(true, `Ensordecido por ${interaction.user.tag}`);
+            await interaction.reply(`🔇 **${user.tag}** ha sido ensordecido en su canal de voz.`);
         } catch (error) {
-            console.error("Error al intentar ensordecer al usuario:", error);
-            message.reply("Hubo un error al intentar ensordecer al usuario. Asegúrate de que tengo permisos suficientes.");
+            console.error('Error al ensordecer al usuario:', error);
+            await interaction.reply({ content: '❌ No se pudo ensordecer al usuario. Verifica que el bot tenga permisos.', ephemeral: true });
         }
     }
 };

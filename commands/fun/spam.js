@@ -1,22 +1,35 @@
+const { SlashCommandBuilder } = require('discord.js');
+
 module.exports = {
-    name: 'spam',
-    description: 'Menciona a un usuario una cantidad de veces en el canal.',
-    run: async (message, args) => {
-        // Verifica que se haya mencionado un usuario
-        const userToSpam = message.mentions.users.first();
-        if (!userToSpam) {
-            return message.channel.send('Debes mencionar a un usuario para espamear.');
+    data: new SlashCommandBuilder()
+        .setName('spam')
+        .setDescription('Menciona a un usuario una cantidad limitada de veces (máx 50).')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('Usuario a mencionar')
+                .setRequired(true)
+        )
+        .addIntegerOption(option =>
+            option.setName('cantidad')
+                .setDescription('Número de veces a mencionar (máx 50)')
+                .setRequired(true)
+        ),
+
+    async execute(interaction) {
+        const userToSpam = interaction.options.getUser('usuario');
+        const spamCount = interaction.options.getInteger('cantidad');
+
+        if (spamCount < 1 || spamCount > 50) {
+            return interaction.reply({ content: '❌ La cantidad debe estar entre 1 y 50.', ephemeral: true });
         }
 
-        // Verifica que se haya proporcionado una cantidad válida de veces
-        const spamCount = parseInt(args[1]);
-        if (isNaN(spamCount) || spamCount <= 0) {
-            return message.channel.send('Debes especificar una cantidad válida de veces.');
-        }
+        await interaction.reply(`Enviando ${spamCount} menciones a ${userToSpam.username}...`);
 
-        // Loop para enviar el mensaje las veces indicadas
         for (let i = 0; i < spamCount; i++) {
-            await message.channel.send(`<@${userToSpam.id}>`);
+            await interaction.channel.send(`<@${userToSpam.id}>`);
+            await new Promise(resolve => setTimeout(resolve, 500)); // 0.5s entre menciones
         }
-    },
+
+        await interaction.followUp(`✅ Listo, mencioné a ${userToSpam.username} ${spamCount} veces.`);
+    }
 };

@@ -1,38 +1,36 @@
+// commands/admin/undeafen.js
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
 module.exports = {
-    name: 'undeafen',
-    description: 'Desensordece a un usuario en los canales de voz',
-    run: async (message, args) => {
-        // Verificar que el usuario que ejecuta el comando tiene permisos para gestionar mensajes
-        if (!message.member.permissions.has('MANAGE_MESSAGES')) {
-            return message.reply("No tienes permisos para desensordecer usuarios.");
+    data: new SlashCommandBuilder()
+        .setName('undeafen')
+        .setDescription('Desensordece a un usuario en un canal de voz')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('El usuario que deseas desensordecer')
+                .setRequired(true)
+        )
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+
+    async execute(interaction) {
+        const user = interaction.options.getUser('usuario');
+        const member = interaction.guild.members.cache.get(user.id);
+
+        if (!member) {
+            return interaction.reply({ content: '❌ El usuario no está en este servidor.', ephemeral: true });
         }
 
-        // Verificar que se ha mencionado a un usuario
-        const userToUndeafen = message.mentions.users.first();
-        if (!userToUndeafen) {
-            return message.reply("Debes mencionar a un usuario para desensordecer.");
-        }
-
-        // Verificar que el usuario mencionado está en el servidor
-        const memberToUndeafen = message.guild.members.cache.get(userToUndeafen.id);
-        if (!memberToUndeafen) {
-            return message.reply("El usuario no está en este servidor.");
-        }
-
-        // Verificar si el usuario está conectado a un canal de voz
-        const voiceState = memberToUndeafen.voice;
-        if (!voiceState.channel) {
-            return message.reply("El usuario no está conectado a un canal de voz.");
+        const voiceState = member.voice;
+        if (!voiceState || !voiceState.channel) {
+            return interaction.reply({ content: '❌ El usuario no está conectado a un canal de voz.', ephemeral: true });
         }
 
         try {
-            // Desensordecer al usuario en el canal de voz actual
-            await voiceState.setDeaf(false, `Desensordecido por ${message.author.tag}`);
-            message.channel.send(`**${userToUndeafen.tag}** ha sido desensordecido en su canal de voz.`);
-            await message.react('🔊'); // Confirmación visual
+            await voiceState.setDeaf(false, `Desensordecido por ${interaction.user.tag}`);
+            await interaction.reply(`🔊 **${user.tag}** ha sido desensordecido en su canal de voz.`);
         } catch (error) {
-            console.error("Error al intentar desensordecer al usuario:", error);
-            message.reply("Hubo un error al intentar desensordecer al usuario. Asegúrate de que tengo permisos suficientes.");
+            console.error('Error al desensordecer al usuario:', error);
+            await interaction.reply({ content: '❌ No se pudo desensordecer al usuario. Verifica que el bot tenga permisos.', ephemeral: true });
         }
     }
 };

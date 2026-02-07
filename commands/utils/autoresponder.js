@@ -1,19 +1,29 @@
-/*const autoresponderState = require('../autoresponderState'); // Asegúrate de importar el objeto
+const { SlashCommandBuilder } = require('discord.js');
+const autoresponderState = require('../../autoresponderState');
 
 module.exports = {
-    name: 'autoresponder',
-    description: 'Activa o desactiva la respuesta automática a las menciones para un usuario específico.',
-    run: async (message, args) => {
-        const userIdToWatch = message.author.id; // Tomar el ID del usuario que ejecuta el comando
-        const isEnabled = args[0] === 'on'; // Espera 'on' o 'off' como argumento
+    data: new SlashCommandBuilder()
+        .setName('autoresponder')
+        .setDescription('Activa o desactiva la respuesta automática a tus menciones.')
+        .addStringOption(option =>
+            option.setName('estado')
+                .setDescription('Activar o desactivar autorespuesta')
+                .setRequired(true)
+                .addChoices(
+                    { name: 'Activar', value: 'on' },
+                    { name: 'Desactivar', value: 'off' },
+                )
+        ),
 
-        if (isEnabled) {
-            message.reply(`Las respuestas automáticas están ahora ACTIVADAS para <@${userIdToWatch}>.`);
-            autoresponderState[userIdToWatch] = true; // Guardar estado como activado
-        } else {
-            message.reply(`Las respuestas automáticas están ahora DESACTIVADAS para <@${userIdToWatch}>.`);
-            autoresponderState[userIdToWatch] = false; // Guardar estado como desactivado
-        }
-    }
+    async execute(interaction) {
+        const userId = interaction.user.id;
+        const action = interaction.options.getString('estado');
+
+        autoresponderState[userId] = action === 'on';
+
+        await interaction.reply({
+            content: `🔧 Autorespuesta ${action === 'on' ? 'ACTIVADA' : 'DESACTIVADA'} para ti.`,
+            ephemeral: true,
+        });
+    },
 };
-*/

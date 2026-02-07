@@ -1,38 +1,31 @@
+// commands/fun/invocar.js
+const { SlashCommandBuilder } = require('discord.js');
+
 module.exports = {
-    name: 'invocar',
-    description: 'Invoca a un usuario con un GIF épico o cómico de invocación',
-    run: async (message, args) => {
-        const usersToSummon = message.mentions.users;
+    data: new SlashCommandBuilder()
+        .setName('invocar')
+        .setDescription('Invoca a un usuario con un GIF épico o cómico')
+        .addUserOption(option =>
+            option.setName('usuario')
+                .setDescription('Usuario a invocar')
+                .setRequired(true)
+        ),
 
-        if (usersToSummon.size === 0) {
-            return message.reply("¡Debes mencionar al menos a una persona para invocarla! 🧙‍♂️");
-        }
+    async execute(interaction) {
+        const usuario = interaction.options.getUser('usuario');
 
-        if (usersToSummon.size === 1) {
-            // Solo un usuario mencionado
-            const userToSummon = usersToSummon.first();
+        const summonGifs = [
+            "https://media1.tenor.com/m/oA5pn6dPc8EAAAAC/dmc5-vergil.gif",
+            "https://media1.tenor.com/m/XeUME7gSfacAAAAC/doctor-strange-the-ancient-one.gif",
+            "https://media1.tenor.com/m/f1p4OCRWRF8AAAAd/asuka-tanaka-hibike-euphonium.gif",
+            "https://media1.tenor.com/m/11-41WkNb4kAAAAC/demon-city-shinjuku-anime.gif"
+        ];
 
-            // Lista de URLs de GIFs de invocación
-            const summonGifs = [
-                "https://media.giphy.com/media/l0HUpt2s9Pclgt9Vm/giphy.gif", // Invocación mágica
-                "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif", // Círculo de invocación
-                "https://media.giphy.com/media/26AHONQ79FdWZhAI0/giphy.gif", // Portal dimensional
-                "https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif", // Relámpagos dramáticos
-                "https://media.giphy.com/media/3o6ZsYm5Yu3Ph6EXsk/giphy.gif"  // Llamada épica
-            ];
+        const randomGif = summonGifs[Math.floor(Math.random() * summonGifs.length)];
 
-            const randomGif = summonGifs[Math.floor(Math.random() * summonGifs.length)];
-
-            await message.channel.send({
-                content: `${message.author} ha invocado a ${userToSummon} desde otra dimensión! 🌀✨`,
-                files: [randomGif],
-            });
-
-        } else {
-            return message.reply("¡Solo puedes invocar a una persona a la vez con este comando! 🧙‍♀️");
-        }
-
-        // Eliminar el mensaje del comando
-        await message.delete();
+        await interaction.reply({
+            content: `🧙‍♂️ ${interaction.user} ha invocado a ${usuario} desde otra dimensión! ✨`,
+            files: [randomGif]
+        });
     }
 };

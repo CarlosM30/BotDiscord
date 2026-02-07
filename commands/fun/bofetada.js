@@ -1,58 +1,46 @@
+// commands/fun/bofetada.js
+const { SlashCommandBuilder } = require('discord.js');
+
 module.exports = {
-    name: 'bofetada',
-    description: 'Dar una bofetada a un usuario o hacer que un usuario le dé una bofetada a otro',
-    run: async (message, args) => {
-        const usersToSlap = message.mentions.users;
+    data: new SlashCommandBuilder()
+        .setName('bofetada')
+        .setDescription('Da una bofetada a un usuario o haz que un usuario se la dé a otro')
+        .addUserOption(option =>
+            option.setName('usuario1')
+                .setDescription('Usuario que da o recibe la bofetada')
+                .setRequired(true)
+        )
+        .addUserOption(option =>
+            option.setName('usuario2')
+                .setDescription('Segundo usuario (opcional)')
+                .setRequired(false)
+        ),
 
-        // Verificar si se mencionaron dos usuarios
-        if (usersToSlap.size === 2) {
-            const usersArray = Array.from(usersToSlap.values());
-            const slapper = usersArray[0];  // El usuario que da la bofetada
-            const slapped = usersArray[1];  // El usuario que recibe la bofetada
+    async execute(interaction) {
+        const usuario1 = interaction.options.getUser('usuario1');
+        const usuario2 = interaction.options.getUser('usuario2');
 
-            // Lista de URLs de GIFs de bofetadas
-            const slapGifs = [
-                "https://media.giphy.com/media/Gf3fU0qPtI6uk/giphy.gif",   // GIF 1
-                "https://media.giphy.com/media/jLeyZWgtwgr2U/giphy.gif",   // GIF 2
-                "https://media.giphy.com/media/Zau0yrl17uzdK/giphy.gif",   // GIF 3
-                "https://media.giphy.com/media/RXGNsyRb1hDJm/giphy.gif",   // GIF 4
-                "https://media.giphy.com/media/mEtSQlxqBtWWA/giphy.gif"    // GIF 5
-            ];
+        const slapGifs = [
+            "https://media1.tenor.com/m/XiYuU9h44-AAAAAC/anime-slap-mad.gif",
+            "https://media.giphy.com/media/jLeyZWgtwgr2U/giphy.gif",
+            "https://media.giphy.com/media/Zau0yrl17uzdK/giphy.gif",
+            "https://media.giphy.com/media/RXGNsyRb1hDJm/giphy.gif",
+            "https://media1.tenor.com/m/5jBuDXkDsjYAAAAC/slap.gif",
+            "https://media1.tenor.com/m/8SoReGELlnAAAAAC/anime-girl-slap.gif"
+        ];
 
-            // Seleccionar un GIF al azar
-            const randomGif = slapGifs[Math.floor(Math.random() * slapGifs.length)];
+        const randomGif = slapGifs[Math.floor(Math.random() * slapGifs.length)];
 
-            // Enviar el mensaje con el GIF
-            await message.channel.send({
-                content: `${slapper} le dio una bofetada a ${slapped}! 👋`,
-                files: [randomGif],
-            });
-        } else if (usersToSlap.size === 1) {
-            // Caso en que se menciona solo un usuario
-            const userToSlap = usersToSlap.first();
-
-            // Lista de URLs de GIFs de bofetadas
-            const slapGifs = [
-                "https://media.giphy.com/media/Gf3fU0qPtI6uk/giphy.gif",   // GIF 1
-                "https://media.giphy.com/media/jLeyZWgtwgr2U/giphy.gif",   // GIF 2
-                "https://media.giphy.com/media/Zau0yrl17uzdK/giphy.gif",   // GIF 3
-                "https://media.giphy.com/media/RXGNsyRb1hDJm/giphy.gif",   // GIF 4
-                "https://media.giphy.com/media/mEtSQlxqBtWWA/giphy.gif"    // GIF 5
-            ];
-
-            // Seleccionar un GIF al azar
-            const randomGif = slapGifs[Math.floor(Math.random() * slapGifs.length)];
-
-            // Enviar el mensaje con el GIF
-            await message.channel.send({
-                content: `${message.author} le dio una bofetada a ${userToSlap}! 👋`,
-                files: [randomGif],
+        if (usuario2) {
+            await interaction.reply({
+                content: `👋 ${usuario1} le dio una bofetada a ${usuario2}!`,
+                files: [randomGif]
             });
         } else {
-            return message.reply("¡Debes mencionar al menos a una persona para darle una bofetada! 👋");
+            await interaction.reply({
+                content: `👋 ${interaction.user} le dio una bofetada a ${usuario1}!`,
+                files: [randomGif]
+            });
         }
-
-        // Eliminar el mensaje del comando
-        await message.delete();
     }
 };
